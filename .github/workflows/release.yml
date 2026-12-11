@@ -12,7 +12,33 @@ permissions:
   contents: write
 
 jobs:
+  # One draft for all systems, made before the builds: builds running side by
+  # side that each look for it would each make their own.
+  draft:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.draft.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # The tag must match package.json, and CHANGELOG.md must have its section: that becomes the release text.
+      - name: Draft release
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/release-notes.mjs "$GITHUB_REF_NAME" > notes.md
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Hotglot ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
+            --jq "[.[] | select(.draft and .tag_name == \"$GITHUB_REF_NAME\")][0].id")
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: draft
+    # Also when the draft job is skipped: a run by hand has no release and only builds.
+    if: ${{ !failure() && !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
@@ -49,17 +75,17 @@ jobs:
 
       - run: npm ci
 
-      # The tag must match package.json, and CHANGELOG.md must have its section: that becomes the release text.
-      - name: Release notes
-        id: notes
-        if: github.ref_type == 'tag'
+      # Signed update files are made here only: a local build has no private key. The setting goes into
+      # tauri.conf.json itself, where both the Tauri CLI and tauri-action read it.
+      - name: Turn on update files
         shell: bash
         run: |
-          {
-            echo 'body<<END_OF_NOTES'
-            node scripts/release-notes.mjs "$GITHUB_REF_NAME"
-            echo 'END_OF_NOTES'
-          } >> "$GITHUB_OUTPUT"
+          node -e '
+            const fs = require("fs"), file = "src-tauri/tauri.conf.json";
+            const config = JSON.parse(fs.readFileSync(file, "utf8"));
+            config.bundle.createUpdaterArtifacts = true;
+            fs.writeFileSync(file, JSON.stringify(config, null, 2));
+          '
 
       - name: Build app and installers
         uses: tauri-apps/tauri-action@v0
@@ -68,14 +94,19 @@ jobs:
           # Signs the update files; tauri.conf.json holds the public key that checks them.
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          # Update files only here: a local build has no private key.
-          TAURI_CONFIG: '{"bundle":{"createUpdaterArtifacts":true}}'
         with:
+          releaseId: ${{ needs.draft.outputs.id }}
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-          releaseName: "Hotglot __VERSION__"
-          releaseBody: ${{ steps.notes.outputs.body }}
-          releaseDraft: true
+          # Written once by the last job: written by every build at once, entries could be lost.
+          includeUpdaterJson: false
           args: ${{ matrix.args }}
+
+      - name: Check the update files are signed
+        shell: bash
+        run: |
+          sigs=$(find src-tauri/target -path '*/release/bundle/*' -name '*.sig' | wc -l)
+          echo "$sigs signatures"
+          test "$sigs" -gt 0
 
       - uses: actions/upload-artifact@v4
         with:
@@ -84,3 +115,16 @@ jobs:
             src-tauri/target/release/bundle/
             src-tauri/target/*/release/bundle/
           if-no-files-found: warn
+
+  # latest.json tells installed copies about the update. It needs every system's signed file, so it fails,
+  # and the draft stays incomplete, if one is missing.
+  updater:
+    needs: [draft, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: latest.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/latest-json.mjs "${{ needs.draft.outputs.id }}" --upload

@@ -48,9 +48,10 @@ For maintainers.
 2. `npm version x.y.z`: sets the version in `package.json`, `src-tauri/Cargo.toml` and `Cargo.lock`
    (`tauri.conf.json` reads `package.json`), commits and tags `vx.y.z`.
 3. `git push --follow-tags`.
-4. The release workflow builds the installers on Windows, macOS and Linux into a draft release, with the
-   changelog section as its text. Check it and press **Publish**: from then on, installed copies offer the
-   update.
+4. The release workflow makes a draft release with the changelog section as its text, builds the installers
+   and signed update files on Windows, macOS and Linux into it, and then adds `latest.json`
+   (`scripts/latest-json.mjs`), which fails if a system's signed file is missing. Check the draft and press
+   **Publish**: from then on, installed copies offer the update.
 
 Updates are signed. The repository secrets `TAURI_SIGNING_PRIVATE_KEY` (the private key file's contents) and
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (empty if the key has none) sign them; the public key is in
