@@ -53,6 +53,10 @@ For maintainers.
    (`scripts/latest-json.mjs`), which fails if a system's signed file is missing. Check the draft and press
    **Publish**: from then on, installed copies offer the update.
 
+If the release run fails for a reason outside the tagged code (GitHub, the workflow itself), fix what needs
+fixing on `main`, then Actions → release → **Run workflow** with the tag: it builds the tag's code with the
+workflow from `main`, into the same draft.
+
 Updates are signed. The repository secrets `TAURI_SIGNING_PRIVATE_KEY` (the private key file's contents) and
 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (empty if the key has none) sign them; the public key is in
 `src-tauri/tauri.conf.json`. Keep a backup of the private key: without it, installed copies can no longer be

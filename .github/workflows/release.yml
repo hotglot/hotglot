@@ -2,11 +2,18 @@ name: release
 
 # Push a tag like v0.2.0 (see CONTRIBUTING.md, "Releasing"): installers for every
 # system go into a draft release; publishing it makes it the update for
-# installed copies. "Run workflow" by hand only builds, for a look.
+# installed copies. "Run workflow" by hand with a tag builds that release again
+# (this file from main, the code from the tag); without a tag it only builds,
+# for a look.
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build the release of again, like v0.2.0 (empty: only build)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -15,25 +22,36 @@ jobs:
   # One draft for all systems, made before the builds: builds running side by
   # side that each look for it would each make their own.
   draft:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || inputs.tag
     runs-on: ubuntu-latest
     outputs:
       id: ${{ steps.draft.outputs.id }}
+      tag: ${{ steps.draft.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       # The tag must match package.json, and CHANGELOG.md must have its section: that becomes the release text.
+      # A draft the tag already has is used again, when its release is built again. The id comes from the
+      # call that makes the draft: the list of releases may not show a new draft yet.
       - name: Draft release
         id: draft
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          node scripts/release-notes.mjs "$GITHUB_REF_NAME" > notes.md
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Hotglot ${GITHUB_REF_NAME#v}" \
-            --notes-file notes.md
+          node scripts/release-notes.mjs "$TAG" > notes.md
           id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
-            --jq "[.[] | select(.draft and .tag_name == \"$GITHUB_REF_NAME\")][0].id")
+            --jq "[.[] | select(.draft and .tag_name == \"$TAG\")][0].id // empty")
+          if [ -z "$id" ]; then
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f name="Hotglot ${TAG#v}" \
+              -F draft=true -F body=@notes.md --jq .id)
+          fi
+          echo "release $TAG: draft $id"
+          test -n "$id"
           echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
   build:
     needs: draft
@@ -52,6 +70,8 @@ jobs:
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.draft.outputs.tag || github.ref }}
 
       - name: Linux system libraries
         if: runner.os == 'Linux'
@@ -96,7 +116,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           releaseId: ${{ needs.draft.outputs.id }}
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          tagName: ${{ needs.draft.outputs.tag }}
           # Written once by the last job: written by every build at once, entries could be lost.
           includeUpdaterJson: false
           args: ${{ matrix.args }}
