@@ -1,5 +1,7 @@
 # Hotglot
 
+[Website](https://hotglot.github.io) · [Download](https://github.com/hotglot/hotglot/releases/latest) · [What's new](CHANGELOG.md)
+
 Select text in any program, press **Ctrl+Alt+H**, and the translation appears next to the mouse pointer:
 
 <picture>
