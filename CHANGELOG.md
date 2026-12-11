@@ -6,6 +6,8 @@ Notable changes in each version of Hotglot. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-11
+
 The first public version.
 
 ### Added
