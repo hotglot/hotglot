@@ -1,0 +1,53 @@
+[package]
+name = "hotglot"
+version = "0.1.0"
+description = "Hotglot — translate selected text with a hotkey"
+authors = ["Hotglot"]
+license = "MIT"
+repository = "https://github.com/hotglot/hotglot"
+edition = "2021"
+
+[lib]
+name = "hotglot_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+arboard = { version = "3", default-features = false }
+# API keys in the system keychain; each backend only builds on its own system.
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+# ureq without its own crypto (aws-lc needs cmake/nasm): ring is installed at startup.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "platform-verifier", "json", "gzip"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.60", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_System_DataExchange"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+enigo = { version = "0.6", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
+
+# Keep line numbers for backtraces, drop the rest of the debug info: disk space.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Hotglot",
+  "version": "../package.json",
+  "identifier": "app.hotglot.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Hotglot",
+        "width": 860,
+        "height": 520,
+        "minWidth": 480,
+        "minHeight": 360,
+        "center": true,
+        "decorations": false,
+        "visible": false,
+        "create": false
+      },
+      {
+        "label": "popup",
+        "title": "Hotglot",
+        "width": 440,
+        "height": 160,
+        "decorations": false,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": true,
+        "visible": false,
+        "create": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' ipc: http://ipc.localhost; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost",
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "app", "dmg", "deb", "rpm", "appimage"],
+    "category": "Utility",
+    "publisher": "Hotglot",
+    "copyright": "Copyright © 2026 Hotglot",
+    "license": "MIT",
+    "homepage": "https://github.com/hotglot/hotglot",
+    "shortDescription": "Translate selected text with a hotkey",
+    "longDescription": "Hotglot translates the text selected in any program with one hotkey, and has a window to type text in. Windows, macOS and Linux.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY0M0VCRkUzNUE4NTU3M0QKUldROVY0VmE0NzgrOUpESEhOUDIwMTFvZUdmTWowRW5UZ1hwdVRRM3dHeDR6aHdtMmN0QUVWQ0IK",
+      "endpoints": ["https://github.com/hotglot/hotglot/releases/latest/download/latest.json"],
+      "windows": {
+        "installMode": "quiet"
+      }
+    }
+  }
+}
