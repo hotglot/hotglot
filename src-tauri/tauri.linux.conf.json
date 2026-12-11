@@ -1,0 +1,32 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Hotglot",
+        "width": 860,
+        "height": 520,
+        "minWidth": 480,
+        "minHeight": 360,
+        "center": true,
+        "decorations": true,
+        "visible": false,
+        "create": false
+      },
+      {
+        "label": "popup",
+        "title": "Hotglot",
+        "width": 440,
+        "height": 160,
+        "decorations": false,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "create": false
+      }
+    ]
+  }
+}

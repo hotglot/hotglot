@@ -1,0 +1,62 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: And what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Select a paragraph in …
+        2. Press Ctrl+Alt+H
+        3. …
+  - type: input
+    id: version
+    attributes:
+      label: Hotglot version
+      description: At the bottom of Settings.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: System
+      options:
+        - Windows
+        - macOS
+        - Linux (X11)
+        - Linux (Wayland)
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: System version
+      placeholder: "Windows 11 24H2 / macOS 15 / Ubuntu 24.04, GNOME"
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Translation service
+      options:
+        - Not about a translation
+        - Google Translate
+        - Google Cloud Translation
+        - Microsoft Translator
+        - DeepL
+        - LibreTranslate
+        - Claude
+        - OpenAI or compatible
+        - Ollama
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: The error text, a screenshot. Never paste an API key.
