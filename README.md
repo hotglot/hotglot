@@ -67,14 +67,15 @@ Accessibility**: it needs that to copy the selected text.
 
 ### Linux
 
-| Distribution                  | File and command                                                                   |
-| ----------------------------- | ---------------------------------------------------------------------------------- |
-| Debian, Ubuntu, Linux Mint    | `sudo apt install ./Hotglot_x.y.z_amd64.deb`                                       |
-| Fedora, RHEL                  | `sudo dnf install ./Hotglot-x.y.z-1.x86_64.rpm`                                    |
-| openSUSE                      | `sudo zypper install ./Hotglot-x.y.z-1.x86_64.rpm`                                 |
-| Any other (Arch and the like) | `chmod +x Hotglot_x.y.z_amd64.AppImage`, then run `./Hotglot_x.y.z_amd64.AppImage` |
+| Distribution                      | File and command                                                                   |
+| --------------------------------- | ---------------------------------------------------------------------------------- |
+| Debian, Ubuntu, Linux Mint        | `sudo apt install ./Hotglot_x.y.z_amd64.deb`                                       |
+| Fedora, RHEL                      | `sudo dnf install ./Hotglot-x.y.z-1.x86_64.rpm`                                    |
+| openSUSE                          | `sudo zypper install ./Hotglot-x.y.z-1.x86_64.rpm`                                 |
+| Arch, CachyOS, Manjaro, any other | `chmod +x Hotglot_x.y.z_amd64.AppImage`, then run `./Hotglot_x.y.z_amd64.AppImage` |
 
-Installing a `.deb` or `.rpm` update asks for your password, as any system package does.
+The AppImage needs FUSE 2: if it does not start on Arch or CachyOS, run `sudo pacman -S fuse2`. Installing
+a `.deb` or `.rpm` update asks for your password, as any system package does.
 
 ## Hotkeys
 
