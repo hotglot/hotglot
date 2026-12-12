@@ -1717,6 +1717,7 @@ dependencies = [
  "ashpd",
  "enigo",
  "futures-util",
+ "glib",
  "keyring",
  "raw-window-handle",
  "rustls",

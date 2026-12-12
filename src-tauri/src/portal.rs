@@ -26,14 +26,32 @@ struct Portal {
 
 static PORTAL: OnceLock<Portal> = OnceLock::new();
 
-/// Hotglot's name for the portal and the desktop. Not the Tauri identifier
-/// (app.hotglot.desktop): KDE takes a name ending in ".desktop" for a menu
-/// entry's actions and silently drops the hotkeys. This is the form Flathub
-/// would give Hotglot, so a Flatpak would find the same hotkeys.
+/// Hotglot's name for the portal and the desktop, and its windows' app id. Not
+/// the Tauri identifier (app.hotglot.desktop): KDE takes a name ending in
+/// ".desktop" for a menu entry's actions and silently drops the hotkeys. This
+/// is the form Flathub would give Hotglot, so a Flatpak would find the same
+/// hotkeys.
 const APP_ID: &str = "io.github.hotglot.Hotglot";
+
+const ICON: &[u8] = include_bytes!("../icons/128x128@2x.png");
 
 pub fn wayland() -> bool {
     std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty())
+}
+
+/// Called before GTK starts. On Wayland the desktop finds a window's icon and
+/// name by its app id in the menu entry of that name, once, when the window
+/// opens. Left alone, the app id is the program's file name, "hotglot", which
+/// no entry has (the packages install Hotglot.desktop, the AppImage nothing):
+/// KDE then shows its generic Wayland icon in the title bar and the taskbar.
+pub fn identify() {
+    if !wayland() {
+        return;
+    }
+    glib::set_prgname(Some(APP_ID));
+    if let Err(e) = desktop_entry(APP_ID) {
+        eprintln!("desktop entry: {e}");
+    }
 }
 
 /// Connects and then serves the presses for as long as Hotglot runs. Without
@@ -51,10 +69,8 @@ enum Event {
 
 async fn serve(app: &AppHandle) -> ashpd::Result<()> {
     // An unsandboxed program is nameless to the portal until it says who it
-    // is, and KDE refuses a nameless one.
-    if let Err(e) = desktop_entry(APP_ID) {
-        eprintln!("desktop entry: {e}");
-    }
+    // is, and KDE refuses a nameless one. The entry it checks is written by
+    // `identify`.
     register(APP_ID).await;
     let gs = GlobalShortcuts::new().await?;
     let session = gs.create_session(Default::default()).await?;
@@ -96,9 +112,11 @@ async fn serve(app: &AppHandle) -> ashpd::Result<()> {
     Ok(())
 }
 
-/// The portal believes a name only if a desktop entry of that name exists. The
-/// packages install theirs as Hotglot.desktop and the AppImage none, so Hotglot
-/// keeps a hidden one (not in the menus) under its id.
+/// The portal believes a name only if a desktop entry of that name exists, and
+/// the desktop takes the windows' icon from it. The packages install theirs as
+/// Hotglot.desktop and the AppImage none, so Hotglot keeps a hidden one (not in
+/// the menus) under its id, with its icon beside it: the AppImage installs no
+/// icon either.
 fn desktop_entry(id: &str) -> std::io::Result<()> {
     let file = format!("applications/{id}.desktop");
     let data_dirs =
@@ -114,27 +132,34 @@ fn desktop_entry(id: &str) -> std::io::Result<()> {
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
         .ok_or_else(|| std::io::Error::other("no home folder"))?;
-    let path = data_home.join(&file);
+    let icon = data_home.join(format!("icons/hicolor/256x256/apps/{id}.png"));
+    write_if_changed(&icon, ICON)?;
     let entry = [
         "[Desktop Entry]",
         "Type=Application",
         "Name=Hotglot",
         "Comment=Translate selected text with a hotkey",
         &format!("Exec={}", crate::hotkeys::exe()),
-        "Icon=hotglot",
-        "StartupWMClass=hotglot",
+        // A path, not a name: a new icon in the theme folder is seen only
+        // after the desktop rereads it.
+        &format!("Icon={}", icon.display()),
+        &format!("StartupWMClass={id}"),
         "NoDisplay=true",
         "",
     ]
     .join("\n");
     // The AppImage may have moved since.
-    if std::fs::read_to_string(&path).is_ok_and(|old| old == entry) {
+    write_if_changed(&data_home.join(&file), entry.as_bytes())
+}
+
+fn write_if_changed(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+    if std::fs::read(path).is_ok_and(|old| old == bytes) {
         return Ok(());
     }
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    std::fs::write(&path, entry)
+    std::fs::write(path, bytes)
 }
 
 async fn register(id: &str) {

@@ -40,6 +40,8 @@ arboard = { version = "3", default-features = false, features = ["wayland-data-c
 # Wayland: the desktop holds global hotkeys and reports presses through this portal.
 ashpd = { version = "0.14", default-features = false, features = ["tokio", "global_shortcuts", "raw_handle", "wayland"] }
 futures-util = { version = "0.3", default-features = false }
+# The windows' app id on Wayland (GTK's program name): the same glib as Tauri's GTK.
+glib = "0.22"
 raw-window-handle = "0.6"
 tokio = { version = "1", features = ["time", "sync"] }
 # Lists the selection's types: KDE marks old clipboard text it puts there.

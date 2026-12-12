@@ -39,10 +39,13 @@ export function TitleBar() {
 
   return (
     <div className={`titlebar ${platform}`} data-tauri-drag-region>
-      <div className="logo" data-tauri-drag-region>
-        <Logo size={18} />
-        Hotglot
-      </div>
+      {/* Linux keeps the system frame, whose title bar already shows the icon and the name. */}
+      {platform !== "linux" && (
+        <div className="logo" data-tauri-drag-region>
+          <Logo size={18} />
+          Hotglot
+        </div>
+      )}
       <div className="drag" data-tauri-drag-region />
       <button
         className={"btn icon" + (historyOpen ? " on" : "")}

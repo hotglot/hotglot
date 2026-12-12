@@ -85,6 +85,8 @@ pub fn run() {
     // Started by a system shortcut (`--selection`): that action, no window.
     let first_action = hotkeys::Action::from_args(&args);
     let start_hidden = first_action.is_some() || args.iter().skip(1).any(|a| a == "--hidden");
+    #[cfg(target_os = "linux")]
+    portal::identify();
 
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {

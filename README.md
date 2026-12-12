@@ -94,8 +94,9 @@ a `.deb` or `.rpm` update asks for your password, as any system package does.
 The hotkeys can be changed in Settings.
 
 On Linux with Wayland the desktop keeps the hotkeys: on first start it asks to confirm them, and the hotkey fields
-in Settings open its shortcut settings. For this Hotglot keeps a hidden menu entry,
-`~/.local/share/applications/io.github.hotglot.Hotglot.desktop`. Desktops without the GlobalShortcuts portal
+in Settings open its shortcut settings. For this, and for its icon in the title bar and the taskbar, Hotglot
+keeps a hidden menu entry, `~/.local/share/applications/io.github.hotglot.Hotglot.desktop`, with its icon in
+`~/.local/share/icons/hicolor/256x256/apps/`. Desktops without the GlobalShortcuts portal
 (GNOME before 48, some window managers) do not let programs set hotkeys: bind `hotglot --selection` and
 `hotglot --window` to keys in the system settings; Settings shows the exact commands.
 

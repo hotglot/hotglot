@@ -6,6 +6,11 @@ Notable changes in each version of Hotglot. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Linux with Wayland: the window's title bar and the taskbar showed a generic icon instead of Hotglot's, and the
+  window's own header repeated the logo and the name under the system title bar.
+
 ## [0.1.1] - 2026-12-12
 
 ### Fixed
