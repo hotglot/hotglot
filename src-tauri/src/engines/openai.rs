@@ -3,7 +3,7 @@
 
 use serde_json::json;
 
-use super::{agent, ai, base_url, reply, Model, Req, Translation};
+use super::{agent, ai, base_url, on_host, reply, Model, Req, Translation};
 use crate::keys;
 use crate::settings::Settings;
 
@@ -24,7 +24,7 @@ impl Server {
     pub fn openai(s: &Settings) -> Self {
         let base = base_url(&s.openai_url);
         Self {
-            needs_key: base.contains("api.openai.com"),
+            needs_key: on_host(&base, "api.openai.com"),
             key: keys::get("openai"),
             model: s.openai_model.trim().to_string(),
             base,

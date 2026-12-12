@@ -335,6 +335,25 @@ fn base_url(url: &str) -> String {
     }
 }
 
+/// The address is on `domain` or a subdomain of it ("eu.api.openai.com"). A
+/// match anywhere in the text would also take "api.openai.com.example.net"
+/// for OpenAI's server.
+fn on_host(url: &str, domain: &str) -> bool {
+    let url = base_url(url);
+    let rest = url.split_once("://").map_or(url.as_str(), |(_, r)| r);
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let host_port = authority.rsplit_once('@').map_or(authority, |(_, h)| h);
+    let host = match host_port.strip_prefix('[') {
+        Some(v6) => v6.split(']').next().unwrap_or(""),
+        None => host_port.split(':').next().unwrap_or(""),
+    };
+    let host = host.trim_end_matches('.').to_ascii_lowercase();
+    host == domain
+        || host
+            .strip_suffix(domain)
+            .is_some_and(|sub| sub.ends_with('.'))
+}
+
 // ---------- long text ----------
 
 /// The translators take about 5000 characters per request.
@@ -397,6 +416,31 @@ fn split(text: &str, max: usize) -> Vec<(&str, &'static str)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn host_is_compared_whole() {
+        for url in [
+            "https://api.openai.com/v1",
+            "api.openai.com",
+            "HTTPS://API.OpenAI.com:443/v1/",
+            "https://eu.api.openai.com/v1",
+            "https://user@api.openai.com./v1",
+        ] {
+            assert!(on_host(url, "api.openai.com"), "{url}");
+        }
+        for url in [
+            "https://api.openai.com.example.net/v1",
+            "https://example.net/api.openai.com",
+            "https://example.net/?u=api.openai.com",
+            "https://api.openai.com@example.net/v1",
+            "https://notapi.openai.com/v1",
+            "http://localhost:1234/v1",
+            "http://[::1]:8080",
+            "",
+        ] {
+            assert!(!on_host(url, "api.openai.com"), "{url}");
+        }
+    }
 
     #[test]
     fn short_text_is_one_piece() {

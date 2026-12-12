@@ -83,6 +83,21 @@ export function engineName(id: string): string {
   return engineInfo(id)?.name ?? id;
 }
 
+/**
+ * The address is on `domain` or a subdomain of it ("eu.api.openai.com"). A match anywhere in the text would
+ * also take one's own "libretranslate.company.org" for the public server. The address may lack "https://".
+ */
+function onHost(url: string, domain: string): boolean {
+  const u = url.trim();
+  if (!u) return false;
+  try {
+    const host = new URL(u.includes("://") ? u : `http://${u}`).hostname.toLowerCase().replace(/\.$/, "");
+    return host === domain || host.endsWith(`.${domain}`);
+  } catch {
+    return false;
+  }
+}
+
 /** Set up enough to try: the key, address and model it needs are there. */
 export function engineReady(e: EngineInfo, s: Settings, keys: KeysStatus): boolean {
   if (e.id === "claude") {
@@ -90,10 +105,10 @@ export function engineReady(e: EngineInfo, s: Settings, keys: KeysStatus): boole
     const official = /^(https:\/\/)?api\.anthropic\.com(\/v1)?\/?$/.test(s.claudeUrl.trim()) || !s.claudeUrl.trim();
     if (official && !keys.claude) return false;
   } else if (e.id === "openai") {
-    if (s.openaiUrl.includes("api.openai.com") && !keys.openai) return false;
+    if (onHost(s.openaiUrl, "api.openai.com") && !keys.openai) return false;
   } else if (e.id === "libre") {
     // The public server wants a key; one's own does not.
-    if (s.libreUrl.includes("libretranslate.com") && !keys.libre) return false;
+    if (onHost(s.libreUrl, "libretranslate.com") && !keys.libre) return false;
   } else if (e.key === "required" && !keys[e.id]) {
     return false;
   }

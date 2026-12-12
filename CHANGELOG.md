@@ -10,6 +10,8 @@ Notable changes in each version of Hotglot. The format follows
 
 - Linux with Wayland: the window's title bar and the taskbar showed a generic icon instead of Hotglot's, and the
   window's own header repeated the logo and the name under the system title bar.
+- A LibreTranslate or OpenAI-compatible server of one's own whose address merely contains `libretranslate.com` or
+  `api.openai.com` (such as `libretranslate.company.org`) was taken for the public one and asked for a key.
 
 ## [0.1.1] - 2026-12-12
 
