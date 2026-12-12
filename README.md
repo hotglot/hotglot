@@ -18,7 +18,8 @@ For your own text there is a translator window. Windows, Linux and macOS.
 
 Built with Tauri 2, Rust and React + TypeScript.
 
-> **Status: early development (0.1).** It works on Windows. The Linux and macOS builds have not been tried yet.
+> **Status: early development (0.1).** It works on Windows and on Linux (KDE Plasma 6, Wayland). The macOS build
+> has not been tried yet.
 
 ## Features
 
@@ -92,6 +93,12 @@ a `.deb` or `.rpm` update asks for your password, as any system package does.
 
 The hotkeys can be changed in Settings.
 
+On Linux with Wayland the desktop keeps the hotkeys: on first start it asks to confirm them, and the hotkey fields
+in Settings open its shortcut settings. For this Hotglot keeps a hidden menu entry,
+`~/.local/share/applications/io.github.hotglot.Hotglot.desktop`. Desktops without the GlobalShortcuts portal
+(GNOME before 48, some window managers) do not let programs set hotkeys: bind `hotglot --selection` and
+`hotglot --window` to keys in the system settings; Settings shows the exact commands.
+
 ## Privacy
 
 - **Your text** goes only to the translation service you choose. Hotglot has no server of its own and collects
@@ -111,11 +118,14 @@ The hotkeys can be changed in Settings.
 
 - **Windows, macOS:** Hotglot waits until you release the keys, presses Ctrl+C (Cmd+C) itself, reads the
   clipboard and puts its previous text back. On macOS this needs the Accessibility permission.
-- **Linux:** the selection is read from PRIMARY directly; the clipboard is not touched.
+- **Linux:** the selection is read from PRIMARY directly; the clipboard is not touched. When a program drops its
+  selection, KDE's clipboard history puts old copied text there; Hotglot ignores it.
 
 Known limitations:
 
 - Some code editors copy the whole line on Ctrl+C when nothing is selected, so that line gets translated.
+- Linux with Wayland: programs cannot place their own windows, so the popup appears where the desktop puts it
+  (KDE: in the middle of the screen), not by the pointer.
 - If the clipboard held an image or files, only text is put back.
 
 ## Development
@@ -151,6 +161,7 @@ src/                         interface (React + TypeScript)
   i18n/                      interface languages, one file each
 src-tauri/src/               Rust
   hotkeys.rs                 global hotkeys
+  portal.rs                  hotkeys on Wayland, through the desktop's GlobalShortcuts portal
   selection.rs               reading the selected text (Windows / macOS / Linux)
   engines/                   translation services and the fallback
   engines/ai.rs              AI prompt and parsing the answer

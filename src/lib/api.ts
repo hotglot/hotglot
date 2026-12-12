@@ -5,6 +5,7 @@ import type {
   AiPrompt,
   HistoryEntry,
   HotkeyError,
+  HotkeyMode,
   KeysStatus,
   Model,
   Settings,
@@ -88,6 +89,9 @@ export const api = {
   },
   hotkeyErrors: () => (isTauri ? invoke<HotkeyError[]>("hotkey_errors") : Promise.resolve([] as HotkeyError[])),
   hotkeysSuspend: (on: boolean) => (isTauri ? invoke<void>("hotkeys_suspend", { on }) : Promise.resolve()),
+  hotkeyMode: () => (isTauri ? invoke<HotkeyMode>("hotkey_mode") : Promise.resolve<HotkeyMode>({ kind: "own" })),
+  /** Wayland: the desktop's own dialog for Hotglot's hotkeys. */
+  hotkeysConfigure: () => (isTauri ? invoke<void>("hotkeys_configure") : Promise.resolve()),
   setUiLanguage: (lang: string) => (isTauri ? invoke<void>("set_ui_language", { lang }) : Promise.resolve()),
   /** `engine`: only this service, without the fallback (the "Check" button). */
   translate: (text: string, from: string, to: string, second: string, engine?: string) =>

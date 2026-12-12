@@ -25,7 +25,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 
 /// "Hotglot · Ctrl+Alt+H": the tooltip reminds of the hotkey.
 fn tooltip(app: &AppHandle) -> String {
-    let key = app.state::<AppState>().settings.get().hotkey_selection;
+    let key = crate::hotkeys::selection_key(app);
     if key.is_empty() {
         "Hotglot".into()
     } else {

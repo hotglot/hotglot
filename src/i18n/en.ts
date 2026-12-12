@@ -36,6 +36,7 @@ const en = {
   "tr.engineSettings": "Service settings…",
   "tr.hint": "Select text in any program and press {key}",
   "tr.hintOff": "The hotkey for selected text is off: turn it on in Settings",
+  "tr.hintNone": "No hotkey for selected text yet: set one in Settings",
   "tr.hintBroken": "Hotkey {key} does not work: choose another one in Settings",
 
   "err.net": "No connection to the translation service.",
@@ -131,6 +132,11 @@ const en = {
     "Click a field and press the keys. Backspace turns the hotkey off, Esc cancels. With nothing selected, the first hotkey opens this window.",
   "set.hkBusy": "{key} is taken by another program or the system: choose another combination.",
   "set.hkInvalid": "{key} cannot be a hotkey.",
+  "set.hkNone": "Not set",
+  "set.hkDesktop": "On Wayland the desktop keeps the hotkeys. Click a field to change them in its dialog.",
+  "set.hkCommands":
+    "This desktop does not let programs set hotkeys. In the system settings, add a keyboard shortcut that runs one of these commands:",
+  "set.hkCopy": "Copy the command",
   "set.look": "Appearance",
   "set.uiLang": "Interface language",
   "set.uiAuto": "As in the system",

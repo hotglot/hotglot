@@ -155,14 +155,31 @@ mod platform {
 #[cfg(target_os = "linux")]
 mod platform {
     use arboard::{GetExtLinux, LinuxClipboardKind};
+    use wl_clipboard_rs::paste::{get_mime_types, ClipboardType, Seat};
+
+    /// KDE's clipboard history refills an emptied selection with the last
+    /// copied text and marks it with this type. It is not what the user
+    /// selected: translating it would show some old clipboard text.
+    const KLIPPER_REFILL: &str = "application/x-kde-onlyReplaceEmpty";
 
     pub fn grab() -> Option<String> {
+        if refilled() {
+            return None;
+        }
         arboard::Clipboard::new()
             .ok()?
             .get()
             .clipboard(LinuxClipboardKind::Primary)
             .text()
             .ok()
+    }
+
+    /// Wayland desktops with the data-control protocol (KDE, wlroots) list
+    /// the types; elsewhere this finds nothing and the selection is taken as is.
+    fn refilled() -> bool {
+        std::env::var_os("WAYLAND_DISPLAY").is_some()
+            && get_mime_types(ClipboardType::Primary, Seat::Unspecified)
+                .is_ok_and(|types| types.contains(KLIPPER_REFILL))
     }
 }
 

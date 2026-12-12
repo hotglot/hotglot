@@ -25,6 +25,7 @@ export function MainView() {
   const lang = useStore((s) => s.lang);
   const settings = useStore((s) => s.settings);
   const hotkeyErrors = useStore((s) => s.hotkeyErrors);
+  const hotkeyMode = useStore((s) => s.hotkeyMode);
   const setTarget = useStore((s) => s.setTarget);
   const pick = useStore((s) => s.historyPick);
   const engine = settings.engine;
@@ -177,11 +178,18 @@ export function MainView() {
   };
 
   const selErr = hotkeyErrors.find((e) => e.which === "selection");
-  const hint = !settings.hotkeySelection
-    ? t("tr.hintOff")
-    : selErr
-      ? t("tr.hintBroken", { key: settings.hotkeySelection })
-      : t("tr.hint", { key: settings.hotkeySelection });
+  const hint =
+    hotkeyMode.kind === "desktop"
+      ? hotkeyMode.selection
+        ? t("tr.hint", { key: hotkeyMode.selection })
+        : t("tr.hintNone")
+      : hotkeyMode.kind === "commands"
+        ? t("tr.hintNone")
+        : !settings.hotkeySelection
+          ? t("tr.hintOff")
+          : selErr
+            ? t("tr.hintBroken", { key: settings.hotkeySelection })
+            : t("tr.hint", { key: settings.hotkeySelection });
 
   return (
     <>

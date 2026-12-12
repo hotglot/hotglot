@@ -37,6 +37,13 @@ enigo = { version = "0.6", default-features = false }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
+# Wayland: the desktop holds global hotkeys and reports presses through this portal.
+ashpd = { version = "0.14", default-features = false, features = ["tokio", "global_shortcuts", "raw_handle", "wayland"] }
+futures-util = { version = "0.3", default-features = false }
+raw-window-handle = "0.6"
+tokio = { version = "1", features = ["time", "sync"] }
+# Lists the selection's types: KDE marks old clipboard text it puts there.
+wl-clipboard-rs = "0.9"
 
 # Keep line numbers for backtraces, drop the rest of the debug info: disk space.
 [profile.dev]

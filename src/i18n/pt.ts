@@ -38,6 +38,7 @@ const pt: Dict = {
   "tr.engineSettings": "Configurações dos serviços…",
   "tr.hint": "Selecione um texto em qualquer programa e pressione {key}",
   "tr.hintOff": "O atalho para texto selecionado está desativado: ative-o nas Configurações",
+  "tr.hintNone": "Ainda não há atalho para texto selecionado: defina um nas Configurações",
   "tr.hintBroken": "O atalho {key} não funciona: escolha outro nas Configurações",
 
   "err.net": "Sem conexão com o serviço de tradução.",
@@ -133,6 +134,12 @@ const pt: Dict = {
     "Clique em um campo e pressione as teclas. Backspace desativa o atalho, Esc cancela. Sem nada selecionado, o primeiro atalho abre esta janela.",
   "set.hkBusy": "{key} já é usado por outro programa ou pelo sistema: escolha outra combinação.",
   "set.hkInvalid": "{key} não pode ser um atalho.",
+  "set.hkNone": "Não definido",
+  "set.hkDesktop":
+    "No Wayland, quem guarda os atalhos é o ambiente de trabalho. Clique em um campo para alterá-los na janela dele.",
+  "set.hkCommands":
+    "Este ambiente de trabalho não permite que programas definam atalhos. Nas configurações do sistema, adicione um atalho de teclado que execute um destes comandos:",
+  "set.hkCopy": "Copiar o comando",
   "set.look": "Aparência",
   "set.uiLang": "Idioma da interface",
   "set.uiAuto": "Igual ao sistema",

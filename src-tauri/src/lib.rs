@@ -11,6 +11,8 @@ mod hotkeys;
 mod i18n;
 mod keys;
 mod popup;
+#[cfg(target_os = "linux")]
+mod portal;
 mod selection;
 mod settings;
 mod tray;
@@ -79,11 +81,17 @@ pub fn run() {
     // ureq is built without its own crypto (aws-lc needs cmake/nasm): ring.
     #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
-    let start_hidden = std::env::args().skip(1).any(|a| a == "--hidden");
+    let args: Vec<String> = std::env::args().collect();
+    // Started by a system shortcut (`--selection`): that action, no window.
+    let first_action = hotkeys::Action::from_args(&args);
+    let start_hidden = first_action.is_some() || args.iter().skip(1).any(|a| a == "--hidden");
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            tray::show_main(app)
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            match hotkeys::Action::from_args(&args) {
+                Some(action) => hotkeys::fire(app, action),
+                None => tray::show_main(app),
+            }
         }))
         .plugin(hotkeys::plugin())
         .plugin(tauri_plugin_opener::init())
@@ -105,8 +113,21 @@ pub fn run() {
             // Made at startup, so the first hotkey press shows it at once.
             build_window(app, "popup", &args)?;
             tray::create(app.handle())?;
-            hotkeys::apply(app.handle());
+            hotkeys::start(app.handle());
             updates::start(app.handle());
+            if let Some(action) = first_action {
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    // The page must be there to receive the text.
+                    for _ in 0..50 {
+                        if handle.state::<AppState>().page_ready.load(Ordering::SeqCst) {
+                            break;
+                        }
+                        std::thread::sleep(Duration::from_millis(100));
+                    }
+                    hotkeys::fire(&handle, action);
+                });
+            }
 
             // The page shows the main window once drawn; this is a safety net
             // in case it never does.
@@ -147,6 +168,8 @@ pub fn run() {
             commands::settings_set,
             commands::hotkey_errors,
             commands::hotkeys_suspend,
+            commands::hotkey_mode,
+            commands::hotkeys_configure,
             commands::set_ui_language,
             commands::translate,
             commands::engine_models,

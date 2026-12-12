@@ -6,6 +6,19 @@ Notable changes in each version of Hotglot. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Linux with Wayland: the hotkeys did nothing in most programs. Hotglot now asks the desktop for them through
+  the GlobalShortcuts portal (KDE Plasma 6, GNOME 48 and newer, Hyprland and others). On first start the desktop
+  asks to confirm the keys; the hotkey fields in Settings open its shortcut settings.
+- Linux with KDE: old text from the clipboard history was translated instead of the selection when the program
+  had dropped its selection. Now the window opens empty, as when nothing is selected.
+
+### Added
+
+- `--selection` and `--window` command-line options do what the two hotkeys do. On Wayland desktops without the
+  portal, Settings shows these commands to bind to keys in the system settings.
+
 ## [0.1.0] - 2026-12-11
 
 The first public version.

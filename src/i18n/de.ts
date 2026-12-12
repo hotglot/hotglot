@@ -38,6 +38,7 @@ const de: Dict = {
   "tr.engineSettings": "Dienst-Einstellungen…",
   "tr.hint": "Text in einem beliebigen Programm markieren und {key} drücken",
   "tr.hintOff": "Die Tastenkombination für markierten Text ist aus: in den Einstellungen einschalten",
+  "tr.hintNone": "Noch keine Tastenkombination für markierten Text: in den Einstellungen festlegen",
   "tr.hintBroken": "Die Tastenkombination {key} funktioniert nicht: in den Einstellungen eine andere wählen",
 
   "err.net": "Keine Verbindung zum Übersetzungsdienst.",
@@ -133,6 +134,12 @@ const de: Dict = {
     "Auf ein Feld klicken und die Tasten drücken. Backspace schaltet die Kombination aus, Esc bricht ab. Ist nichts markiert, öffnet die erste Kombination dieses Fenster.",
   "set.hkBusy": "{key} ist von einem anderen Programm oder dem System belegt: eine andere Kombination wählen.",
   "set.hkInvalid": "{key} kann keine Tastenkombination sein.",
+  "set.hkNone": "Nicht festgelegt",
+  "set.hkDesktop":
+    "Unter Wayland verwaltet die Arbeitsumgebung die Tastenkombinationen. Auf ein Feld klicken, um sie in ihrem Dialog zu ändern.",
+  "set.hkCommands":
+    "Diese Arbeitsumgebung erlaubt Programmen keine eigenen Tastenkombinationen. In den Systemeinstellungen ein Tastenkürzel anlegen, das einen dieser Befehle ausführt:",
+  "set.hkCopy": "Befehl kopieren",
   "set.look": "Darstellung",
   "set.uiLang": "Sprache der Oberfläche",
   "set.uiAuto": "Wie im System",

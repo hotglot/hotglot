@@ -6,6 +6,7 @@ import { api } from "../lib/api";
 import { langList, langName } from "../lib/langs";
 import { recentLangs, useStore, useT } from "../lib/store";
 import type { HotkeyError, Settings } from "../lib/types";
+import { CopyButton } from "./common";
 import { EngineSettings } from "./EngineSettings";
 import { HotkeyInput } from "./HotkeyInput";
 import { UpdatesRow } from "./Updates";
@@ -14,7 +15,6 @@ export function SettingsDialog() {
   const t = useT();
   const s = useStore((st) => st.settings);
   const lang = useStore((st) => st.lang);
-  const errors = useStore((st) => st.hotkeyErrors);
   const update = useStore((st) => st.update);
   const setTarget = useStore((st) => st.setTarget);
   const langs = useMemo(() => langList(lang), [lang]);
@@ -42,12 +42,6 @@ export function SettingsDialog() {
   );
   const close = () => useStore.getState().openSettings(false);
   const set = (patch: Partial<Settings>) => void update(patch);
-
-  const errorFor = (which: HotkeyError["which"]) => {
-    const e = errors.find((x) => x.which === which);
-    if (!e) return null;
-    return <p className="warn">{t(e.reason === "busy" ? "set.hkBusy" : "set.hkInvalid", { key: e.key })}</p>;
-  };
 
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && close()}>
@@ -83,17 +77,7 @@ export function SettingsDialog() {
 
           <section className="section">
             <h3>{t("set.hotkeys")}</h3>
-            <div className="row">
-              <label>{t("set.hkSelection")}</label>
-              <HotkeyInput value={s.hotkeySelection} onChange={(v) => set({ hotkeySelection: v })} />
-            </div>
-            {errorFor("selection")}
-            <div className="row">
-              <label>{t("set.hkWindow")}</label>
-              <HotkeyInput value={s.hotkeyWindow} onChange={(v) => set({ hotkeyWindow: v })} />
-            </div>
-            {errorFor("window")}
-            <p className="note">{t("set.hkHint")}</p>
+            <Hotkeys />
           </section>
 
           <section className="section">
@@ -183,5 +167,80 @@ function HistoryRow({ on, onChange }: { on: boolean; onChange(v: boolean): void 
         {done ? t("hist.cleared") : sure ? t("hist.clearSure") : t("hist.clear")}
       </button>
     </div>
+  );
+}
+
+/** Recorded here, or on Wayland held by the desktop. */
+function Hotkeys() {
+  const t = useT();
+  const s = useStore((st) => st.settings);
+  const mode = useStore((st) => st.hotkeyMode);
+  const errors = useStore((st) => st.hotkeyErrors);
+  const update = useStore((st) => st.update);
+  const [failed, setFailed] = useState("");
+
+  if (mode.kind === "desktop") {
+    const change = () => {
+      setFailed("");
+      api.hotkeysConfigure().catch((e: unknown) => setFailed(String(e)));
+    };
+    const key = (label: string, value: string) => (
+      <div className="row">
+        <label>{label}</label>
+        <div className="hotkey-wrap">
+          <button className="hotkey" onClick={change}>
+            {value || t("set.hkNone")}
+          </button>
+        </div>
+      </div>
+    );
+    return (
+      <>
+        {key(t("set.hkSelection"), mode.selection)}
+        {key(t("set.hkWindow"), mode.window)}
+        {failed && <p className="warn">{failed}</p>}
+        <p className="note">{t("set.hkDesktop")}</p>
+      </>
+    );
+  }
+
+  if (mode.kind === "commands") {
+    const command = (label: string, value: string) => (
+      <div className="row">
+        <label>{label}</label>
+        <div className="field">
+          <input className="input" readOnly value={value} onFocus={(e) => e.currentTarget.select()} />
+          <CopyButton text={value} title={t("set.hkCopy")} size={14} />
+        </div>
+      </div>
+    );
+    return (
+      <>
+        <p className="note">{t("set.hkCommands")}</p>
+        {command(t("set.hkSelection"), mode.selection)}
+        {command(t("set.hkWindow"), mode.window)}
+      </>
+    );
+  }
+
+  const errorFor = (which: HotkeyError["which"]) => {
+    const e = errors.find((x) => x.which === which);
+    if (!e) return null;
+    return <p className="warn">{t(e.reason === "busy" ? "set.hkBusy" : "set.hkInvalid", { key: e.key })}</p>;
+  };
+  return (
+    <>
+      <div className="row">
+        <label>{t("set.hkSelection")}</label>
+        <HotkeyInput value={s.hotkeySelection} onChange={(v) => void update({ hotkeySelection: v })} />
+      </div>
+      {errorFor("selection")}
+      <div className="row">
+        <label>{t("set.hkWindow")}</label>
+        <HotkeyInput value={s.hotkeyWindow} onChange={(v) => void update({ hotkeyWindow: v })} />
+      </div>
+      {errorFor("window")}
+      <p className="note">{t("set.hkHint")}</p>
+    </>
   );
 }

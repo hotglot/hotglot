@@ -3,7 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { api, DEFAULT_SETTINGS, isTauri, on, windowKind } from "./api";
 import { resolveLang, translate, type Key, type Lang } from "../i18n";
 import { engineName } from "./engines";
-import type { HistoryEntry, HotkeyError, KeysStatus, Settings } from "./types";
+import type { HistoryEntry, HotkeyError, HotkeyMode, KeysStatus, Settings } from "./types";
 
 type Theme = "dark" | "light";
 
@@ -21,6 +21,7 @@ interface State {
   lang: Lang;
   theme: Theme;
   hotkeyErrors: HotkeyError[];
+  hotkeyMode: HotkeyMode;
   /** Services with an API key. */
   keys: KeysStatus;
   settingsOpen: boolean;
@@ -67,25 +68,29 @@ export const useStore = create<State>((set, get) => ({
   lang: resolveLang("auto"),
   theme: resolveTheme(DEFAULT_SETTINGS),
   hotkeyErrors: [],
+  hotkeyMode: { kind: "own" },
   keys: {},
   settingsOpen: false,
   historyOpen: false,
   historyPick: null,
 
   async init() {
-    const [platform, settings, hotkeyErrors, keys] = await Promise.all([
+    const [platform, settings, hotkeyErrors, hotkeyMode, keys] = await Promise.all([
       api.platform(),
       api.settingsGet(),
       api.hotkeyErrors(),
+      api.hotkeyMode(),
       api.keysStatus().catch(() => ({})),
     ]);
     const lang = apply(settings);
-    set({ platform, hotkeyErrors, keys, ready: true });
+    set({ platform, hotkeyErrors, hotkeyMode, keys, ready: true });
     if (windowKind() === "main") void api.setUiLanguage(lang);
     media.addEventListener("change", () => apply(get().settings));
     // The other window changed something.
     on<Settings>("settings-changed", (s) => apply(s));
     on("keys-changed", () => void get().reloadKeys());
+    // Wayland: the desktop answered, or the user changed the keys there.
+    on("hotkeys-changed", () => void api.hotkeyMode().then((hotkeyMode) => set({ hotkeyMode })));
   },
 
   async reloadKeys() {

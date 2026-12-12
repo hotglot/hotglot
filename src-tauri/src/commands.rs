@@ -57,6 +57,22 @@ pub fn hotkeys_suspend(app: AppHandle, on: bool) {
 }
 
 #[tauri::command]
+pub fn hotkey_mode() -> hotkeys::Mode {
+    hotkeys::mode()
+}
+
+/// Wayland: the desktop's dialog for Hotglot's hotkeys.
+#[tauri::command]
+pub async fn hotkeys_configure(app: AppHandle) -> Result<(), String> {
+    #[cfg(target_os = "linux")]
+    crate::portal::configure(&app)
+        .await
+        .map_err(|e| e.to_string())?;
+    let _ = app;
+    Ok(())
+}
+
+#[tauri::command]
 pub fn set_ui_language(app: AppHandle, state: State<AppState>, lang: String) {
     *state.lang.write().unwrap() = lang;
     tray::refresh(&app);

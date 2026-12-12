@@ -65,6 +65,17 @@ export interface Model {
 /** Services with an API key: "saved" in the keychain, or from an environment variable. */
 export type KeysStatus = Record<string, "saved" | "env">;
 
+/**
+ * Who holds the hotkeys. "own": Hotglot, as set in Settings. On Wayland the
+ * desktop holds them ("desktop": its names for the keys, empty when none is
+ * set), or, without the portal for that, the user binds these "commands" to
+ * keys in the system settings.
+ */
+export type HotkeyMode =
+  | { kind: "own" }
+  | { kind: "desktop"; selection: string; window: string }
+  | { kind: "commands"; selection: string; window: string };
+
 export interface HotkeyError {
   which: "selection" | "window";
   key: string;

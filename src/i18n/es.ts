@@ -38,6 +38,7 @@ const es: Dict = {
   "tr.engineSettings": "Ajustes de servicios…",
   "tr.hint": "Selecciona texto en cualquier programa y pulsa {key}",
   "tr.hintOff": "El atajo para el texto seleccionado está desactivado: actívalo en Ajustes",
+  "tr.hintNone": "Aún no hay atajo para el texto seleccionado: configúralo en Ajustes",
   "tr.hintBroken": "El atajo {key} no funciona: elige otro en Ajustes",
 
   "err.net": "No hay conexión con el servicio de traducción.",
@@ -134,6 +135,11 @@ const es: Dict = {
     "Haz clic en un campo y pulsa las teclas. Retroceso desactiva el atajo, Esc cancela. Sin nada seleccionado, el primer atajo abre esta ventana.",
   "set.hkBusy": "{key} lo usa otro programa o el sistema: elige otra combinación.",
   "set.hkInvalid": "{key} no puede ser un atajo.",
+  "set.hkNone": "Sin asignar",
+  "set.hkDesktop": "En Wayland, el escritorio guarda los atajos. Haz clic en un campo para cambiarlos en su ventana.",
+  "set.hkCommands":
+    "Este escritorio no permite que los programas definan atajos. En los ajustes del sistema, añade un atajo de teclado que ejecute uno de estos comandos:",
+  "set.hkCopy": "Copiar el comando",
   "set.look": "Apariencia",
   "set.uiLang": "Idioma de la interfaz",
   "set.uiAuto": "Como en el sistema",

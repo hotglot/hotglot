@@ -38,6 +38,7 @@ const fr: Dict = {
   "tr.engineSettings": "Paramètres des services…",
   "tr.hint": "Sélectionnez du texte dans n’importe quel programme et appuyez sur {key}",
   "tr.hintOff": "Le raccourci pour le texte sélectionné est désactivé : activez-le dans les Paramètres",
+  "tr.hintNone": "Aucun raccourci pour le texte sélectionné : définissez-en un dans les Paramètres",
   "tr.hintBroken": "Le raccourci {key} ne fonctionne pas : choisissez-en un autre dans les Paramètres",
 
   "err.net": "Pas de connexion au service de traduction.",
@@ -134,6 +135,12 @@ const fr: Dict = {
     "Cliquez sur un champ et appuyez sur les touches. Retour arrière désactive le raccourci, Échap annule. Sans sélection, le premier raccourci ouvre cette fenêtre.",
   "set.hkBusy": "{key} est déjà pris par un autre programme ou par le système : choisissez une autre combinaison.",
   "set.hkInvalid": "{key} ne peut pas servir de raccourci.",
+  "set.hkNone": "Non défini",
+  "set.hkDesktop":
+    "Sous Wayland, c’est l’environnement de bureau qui garde les raccourcis. Cliquez sur un champ pour les modifier dans sa fenêtre.",
+  "set.hkCommands":
+    "Cet environnement de bureau ne permet pas aux programmes de définir des raccourcis. Dans les paramètres du système, ajoutez un raccourci clavier qui lance l’une de ces commandes :",
+  "set.hkCopy": "Copier la commande",
   "set.look": "Apparence",
   "set.uiLang": "Langue de l’interface",
   "set.uiAuto": "Comme le système",
