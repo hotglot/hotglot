@@ -6,6 +6,8 @@ Notable changes in each version of Hotglot. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-12
+
 ### Fixed
 
 - Linux with Wayland: the hotkeys did nothing in most programs. Hotglot now asks the desktop for them through
