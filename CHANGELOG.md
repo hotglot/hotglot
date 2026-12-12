@@ -6,6 +6,16 @@ Notable changes in each version of Hotglot. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Hotglot starts with the system, into the tray. It is turned on at the first start; the switch is in Settings →
+  Behavior.
+
+### Fixed
+
+- KDE Plasma with Wayland: the translation popup showed up in the taskbar and in Alt+Tab, and opened in the middle of
+  the screen. It now stays out of both and opens at the mouse pointer.
+
 ## [0.1.2] - 2026-12-12
 
 ### Fixed

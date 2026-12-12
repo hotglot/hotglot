@@ -94,11 +94,11 @@ impl Action {
     }
 }
 
-/// Hotglot's program file as a command line starts it, quoted if need be.
+/// Hotglot's program file. An AppImage runs from a temporary mount that is
+/// gone once it quits: the file itself must be called.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
-pub fn exe() -> String {
-    // An AppImage runs from a temporary mount: the file itself must be called.
-    let exe = std::env::var("APPIMAGE")
+pub fn program() -> String {
+    std::env::var("APPIMAGE")
         .ok()
         .filter(|p| !p.is_empty())
         .or_else(|| {
@@ -106,7 +106,13 @@ pub fn exe() -> String {
                 .ok()
                 .map(|p| p.display().to_string())
         })
-        .unwrap_or_else(|| "hotglot".into());
+        .unwrap_or_else(|| "hotglot".into())
+}
+
+/// Hotglot's program file as a command line starts it, quoted if need be.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+pub fn exe() -> String {
+    let exe = program();
     if exe.contains(' ') {
         format!("\"{exe}\"")
     } else {

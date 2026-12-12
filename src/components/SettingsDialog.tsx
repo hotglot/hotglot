@@ -105,6 +105,7 @@ export function SettingsDialog() {
 
           <section className="section">
             <h3>{t("set.behavior")}</h3>
+            <AutostartRow />
             <label className="check">
               <input type="checkbox" checked={s.closeToTray} onChange={(e) => set({ closeToTray: e.target.checked })} />
               <span>{t("set.closeToTray")}</span>
@@ -131,6 +132,39 @@ export function SettingsDialog() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Starting with the system: read from the system each time, where it can also be turned off. */
+function AutostartRow() {
+  const t = useT();
+  const [on, setOn] = useState<boolean | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    void api.autostartGet().then(setOn);
+  }, []);
+  const change = async (value: boolean) => {
+    setError("");
+    try {
+      await api.autostartSet(value);
+    } catch (e) {
+      setError(String(e));
+    }
+    setOn(await api.autostartGet());
+  };
+  return (
+    <>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={on ?? false}
+          disabled={on === null}
+          onChange={(e) => void change(e.target.checked)}
+        />
+        <span>{t("set.autostart")}</span>
+      </label>
+      {error && <p className="warn">{error}</p>}
+    </>
   );
 }
 

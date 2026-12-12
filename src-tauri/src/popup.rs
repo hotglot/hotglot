@@ -70,9 +70,24 @@ fn keep_on_screen(w: &WebviewWindow, width: u32, height: u32) {
 
 pub fn focus_lost(window: &Window) {
     if !PINNED.load(Ordering::SeqCst) {
-        let _ = window.hide();
+        hide(window);
         forget(window.app_handle());
     }
+}
+
+/// KDE's handle on the popup goes first: the protocol wants it destroyed
+/// before the window's Wayland surface, which GTK destroys on hide.
+pub fn hide(window: &Window) {
+    #[cfg(target_os = "linux")]
+    {
+        let w = window.clone();
+        let _ = window.run_on_main_thread(move || {
+            crate::plasma::release();
+            let _ = w.hide();
+        });
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = window.hide();
 }
 
 /// Hidden, the popup drops its text: a settings change does not translate it
@@ -116,6 +131,6 @@ pub fn popup_pin(pinned: bool) {
 #[tauri::command]
 pub fn popup_hide(window: WebviewWindow) {
     PINNED.store(false, Ordering::SeqCst);
-    let _ = window.hide();
+    hide(&window.as_ref().window());
     forget(window.app_handle());
 }

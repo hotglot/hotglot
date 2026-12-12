@@ -4,12 +4,15 @@
 //! next to the mouse. The main window is a regular translator with an input
 //! field. Between uses Hotglot waits in the tray.
 
+mod autostart;
 mod commands;
 mod engines;
 mod history;
 mod hotkeys;
 mod i18n;
 mod keys;
+#[cfg(target_os = "linux")]
+mod plasma;
 mod popup;
 #[cfg(target_os = "linux")]
 mod portal;
@@ -72,7 +75,11 @@ fn build_window(
     let builder = tauri::WebviewWindowBuilder::from_config(app.handle(), &cfg)?;
     #[cfg(windows)]
     let builder = builder.additional_browser_args(_args);
-    builder.build()?;
+    let _window = builder.build()?;
+    #[cfg(target_os = "linux")]
+    if label == "popup" {
+        plasma::attach(&_window);
+    }
     Ok(())
 }
 
@@ -117,6 +124,7 @@ pub fn run() {
             tray::create(app.handle())?;
             hotkeys::start(app.handle());
             updates::start(app.handle());
+            autostart::start(app.handle());
             if let Some(action) = first_action {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || {
@@ -148,7 +156,7 @@ pub fn run() {
             WindowEvent::CloseRequested { api, .. } => match window.label() {
                 "popup" => {
                     api.prevent_close();
-                    let _ = window.hide();
+                    popup::hide(window);
                 }
                 "main" => {
                     if window.state::<AppState>().settings.get().close_to_tray {
@@ -165,6 +173,8 @@ pub fn run() {
             _ => {}
         })
         .invoke_handler(tauri::generate_handler![
+            autostart::autostart_get,
+            autostart::autostart_set,
             commands::platform,
             commands::settings_get,
             commands::settings_set,

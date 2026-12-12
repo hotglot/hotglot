@@ -131,6 +131,12 @@ export const api = {
   copyText: (text: string) => (isTauri ? invoke<void>("copy_text", { text }) : navigator.clipboard.writeText(text)),
   mainReady: () => (isTauri ? invoke<void>("main_ready") : Promise.resolve()),
   openMain: (text?: string) => (isTauri ? invoke<void>("open_main", { text: text ?? null }) : Promise.resolve()),
+  autostartGet: () =>
+    isTauri ? invoke<boolean>("autostart_get") : Promise.resolve(localStorage.getItem("hotglot.autostart") === "1"),
+  autostartSet: (on: boolean) =>
+    isTauri
+      ? invoke<void>("autostart_set", { on })
+      : Promise.resolve(localStorage.setItem("hotglot.autostart", on ? "1" : "")),
   appQuit: () => (isTauri ? invoke<void>("app_quit") : Promise.resolve()),
   popupText: () =>
     isTauri

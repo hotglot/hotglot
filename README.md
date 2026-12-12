@@ -43,6 +43,7 @@ Built with Tauri 2, Rust and React + TypeScript.
 - **Recent languages:** shown at the top of every language list.
 - **Interface:** English, German, Spanish, French, Portuguese (Brazil), Ukrainian, Russian; the system's
   language by default, otherwise English. Light and dark themes; lives in the tray.
+- **Starts with the system,** straight into the tray (can be turned off in Settings).
 - **Updates:** looks for a new version every day, every week or never. It asks before installing, or, if you
   choose, installs the update by itself while Hotglot is not in use and comes back to the tray. Updates are
   signed and checked before installing.
@@ -125,8 +126,8 @@ keeps a hidden menu entry, `~/.local/share/applications/io.github.hotglot.Hotglo
 Known limitations:
 
 - Some code editors copy the whole line on Ctrl+C when nothing is selected, so that line gets translated.
-- Linux with Wayland: programs cannot place their own windows, so the popup appears where the desktop puts it
-  (KDE: in the middle of the screen), not by the pointer.
+- Linux with Wayland: programs cannot place their own windows. On KDE Plasma the popup asks KWin to open it at the
+  pointer; on other desktops it appears where the desktop puts it.
 - If the clipboard held an image or files, only text is put back.
 
 ## Development
@@ -169,6 +170,8 @@ src-tauri/src/               Rust
   keys.rs                    API keys in the system keychain
   history.rs                 history.json, up to 1000 entries
   popup.rs                   popup: position, size, pinning
+  plasma.rs                  KDE on Wayland: popup at the pointer, off the taskbar
+  autostart.rs               starting with the system
   updates.rs                 update checks and installing
   tray.rs, settings.rs, commands.rs
 ```

@@ -145,6 +145,7 @@ const en = {
   "set.themeDark": "Dark",
   "set.themeLight": "Light",
   "set.behavior": "Behavior",
+  "set.autostart": "Start Hotglot with the system (in the tray)",
   "set.closeToTray": "Closing the window keeps Hotglot in the tray (the hotkeys keep working)",
   "set.autoCopy": "Copy the translation of selected text to the clipboard",
   "set.history": "Keep translation history (on this computer only)",

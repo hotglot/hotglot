@@ -148,6 +148,7 @@ const pt: Dict = {
   "set.themeDark": "Escuro",
   "set.themeLight": "Claro",
   "set.behavior": "Comportamento",
+  "set.autostart": "Iniciar o Hotglot com o sistema (na bandeja)",
   "set.closeToTray": "Ao fechar a janela, o Hotglot fica na bandeja do sistema (os atalhos continuam funcionando)",
   "set.autoCopy": "Copiar para a área de transferência a tradução do texto selecionado",
   "set.history": "Guardar o histórico de traduções (só neste computador)",

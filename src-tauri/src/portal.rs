@@ -127,13 +127,8 @@ fn desktop_entry(id: &str) -> std::io::Result<()> {
     {
         return Ok(());
     }
-    let data_home = std::env::var_os("XDG_DATA_HOME")
-        .filter(|d| !d.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
-        .ok_or_else(|| std::io::Error::other("no home folder"))?;
-    let icon = data_home.join(format!("icons/hicolor/256x256/apps/{id}.png"));
-    write_if_changed(&icon, ICON)?;
+    let data_home = data_home()?;
+    let icon = icon_file()?;
     let entry = [
         "[Desktop Entry]",
         "Type=Application",
@@ -152,7 +147,23 @@ fn desktop_entry(id: &str) -> std::io::Result<()> {
     write_if_changed(&data_home.join(&file), entry.as_bytes())
 }
 
-fn write_if_changed(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+fn data_home() -> std::io::Result<PathBuf> {
+    std::env::var_os("XDG_DATA_HOME")
+        .filter(|d| !d.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
+        .ok_or_else(|| std::io::Error::other("no home folder"))
+}
+
+/// Hotglot's icon as a file for the desktop's entries: an AppImage has none
+/// outside itself.
+pub fn icon_file() -> std::io::Result<PathBuf> {
+    let icon = data_home()?.join(format!("icons/hicolor/256x256/apps/{APP_ID}.png"));
+    write_if_changed(&icon, ICON)?;
+    Ok(icon)
+}
+
+pub fn write_if_changed(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
     if std::fs::read(path).is_ok_and(|old| old == bytes) {
         return Ok(());
     }

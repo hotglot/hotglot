@@ -149,6 +149,7 @@ const fr: Dict = {
   "set.themeDark": "Sombre",
   "set.themeLight": "Clair",
   "set.behavior": "Comportement",
+  "set.autostart": "Lancer Hotglot au démarrage du système (dans la zone de notification)",
   "set.closeToTray": "Fermer la fenêtre garde Hotglot dans la zone de notification (les raccourcis restent actifs)",
   "set.autoCopy": "Copier la traduction du texte sélectionné dans le presse-papiers",
   "set.history": "Garder l’historique des traductions (sur cet ordinateur uniquement)",

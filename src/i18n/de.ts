@@ -148,6 +148,7 @@ const de: Dict = {
   "set.themeDark": "Dunkel",
   "set.themeLight": "Hell",
   "set.behavior": "Verhalten",
+  "set.autostart": "Hotglot mit dem System starten (im Infobereich)",
   "set.closeToTray":
     "Beim Schließen des Fensters bleibt Hotglot im Infobereich (die Tastenkombinationen funktionieren weiter)",
   "set.autoCopy": "Übersetzung von markiertem Text in die Zwischenablage kopieren",
