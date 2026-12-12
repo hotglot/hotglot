@@ -6,6 +6,8 @@ Notable changes in each version of Hotglot. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-12
+
 ### Fixed
 
 - Linux with Wayland: the window's title bar and the taskbar showed a generic icon instead of Hotglot's, and the

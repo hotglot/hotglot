@@ -1,6 +1,6 @@
 [package]
 name = "hotglot"
-version = "0.1.1"
+version = "0.1.2"
 description = "Hotglot — translate selected text with a hotkey"
 authors = ["Hotglot"]
 license = "MIT"
