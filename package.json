@@ -1,6 +1,6 @@
 {
   "name": "hotglot",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Translate selected text with a hotkey",
   "license": "MIT",
   "repository": "github:hotglot/hotglot",

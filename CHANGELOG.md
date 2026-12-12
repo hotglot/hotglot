@@ -6,6 +6,8 @@ Notable changes in each version of Hotglot. The format follows
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-12
+
 ### Added
 
 - Hotglot starts with the system, into the tray. It is turned on at the first start; the switch is in Settings →
